@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SONIX — Music Player</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">SONIX<span>MUSIC PLAYER</span></div>
+
+    <div class="nav-section">
+      <div class="nav-label">Browse</div>
+      <div class="nav-item active" onclick="filterGenre('all', null)">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </div>
+      <div class="nav-item" onclick="filterLiked()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        Liked Songs
+      </div>
+      <div class="nav-item" onclick="filterRecent()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Recently Played
+      </div>
+    </div>
+
+    <div class="playlists-section">
+      <div class="nav-label">Playlists</div>
+      <div id="playlist-list"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search tracks, artists..." oninput="doSearch(this.value)">
+      </div>
+      <div class="filter-pills">
+        <div class="pill active"        onclick="filterGenre('all', this)">All</div>
+        <div class="pill"  onclick="filterGenre('electronic', this)">Electronic</div>
+        <div class="pill"       onclick="filterGenre('jazz', this)">Jazz</div>
+        <div class="pill"    onclick="filterGenre('ambient', this)">Ambient</div>
+        <div class="pill"     onclick="filterGenre('hiphop', this)">Hip-Hop</div>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <div class="section-title" id="sectionTitle">ALL <span>TRACKS</span></div>
+      <div class="track-list" id="trackList"></div>
+    </div>
+
+    <!-- PLAYER BAR -->
+    <div class="player-bar">
+      <div class="now-playing">
+        <div class="now-thumb"><img id="nowThumb" src="" alt=""></div>
+        <div class="now-info">
+          <div class="now-title" id="nowTitle">—</div>
+          <div class="now-artist" id="nowArtist">Select a track</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl-btns">
+          <button class="ctrl-btn tooltip" id="shuffleBtn" data-tip="Shuffle" onclick="toggleShuffle()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+          <button class="ctrl-btn tooltip" data-tip="Previous" onclick="prevTrack()">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button class="play-btn" id="playBtn" onclick="togglePlay()">
+            <svg id="playIcon" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="ctrl-btn tooltip" data-tip="Next" onclick="nextTrack()">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button class="ctrl-btn tooltip" id="repeatBtn" data-tip="Repeat" onclick="toggleRepeat()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+          </button>
+        </div>
+        <div class="progress-row">
+          <span class="time-label" id="currentTime">0:00</span>
+          <div class="progress-track" id="progressTrack" onclick="seekTo(event)">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span class="time-label" id="totalTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="volume-area">
+        <button class="vol-btn" onclick="toggleMute()">
+          <svg id="volIcon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/>
+          </svg>
+        </button>
+        <div class="vol-slider" id="volSlider" onclick="setVolume(event)">
+          <div class="vol-fill" id="volFill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
